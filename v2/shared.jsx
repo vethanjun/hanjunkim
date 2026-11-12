@@ -670,7 +670,7 @@ const pillars = [
     desc: '치료 반응의 "어떻게"와 "왜"를 묻습니다. 질환 기전을 세포·조직·개체 수준에서 해체해 약물 타겟과 치료 전략을 정당화합니다.',
     keywords: ['Orthotopic models', 'Organ-on-chip', 'Humanized mice'] },
   { id: '04', title: 'Translational Delivery', ko: '중개 약물전달',
-    desc: '난치성 질환을 위한 국소 · 지속형 투여 전략을 설계합니다. 혁관색전 · 종양 · 상처 등 표적 부위에서 약효를 국대화하는 전달 플랫폼을 개발합니다.',
+    desc: '난치성 질환을 위한 국소 · 지속형 투여 전략을 설계합니다. 혈관색전 · 종양 · 상처 등 표적 부위에서 약효를 극대화하는 전달 플랫폼을 개발합니다.',
     keywords: ['Hydrogels', 'Scaffolds', 'Biomaterials', 'IND-enabling'] },
 ];
 
