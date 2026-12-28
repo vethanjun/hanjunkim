@@ -184,7 +184,7 @@ function PeoplePage() {
       eyebrow="── PEOPLE"
       titleEn="The lab"
       titleKo="연구실 구성원"
-      intro={`Currently 8 researchers — one Principal Investigator, graduate students working across biomaterials, drug delivery, tumor therapy, wound healing, and in-vivo modeling.`}
+      intro={`Currently ${people.length} researchers — one Principal Investigator, graduate students working across biomaterials, drug delivery, tumor therapy, wound healing, and in-vivo modeling.`}
     >
       {/* PI spotlight */}
       <section style={{ padding: isMobile ? '20px' : '40px', borderBottom: `1px solid ${line}` }}>
@@ -457,7 +457,7 @@ function MembersSection({ label, sub, members, detailed }) {
         <div style={{
           fontFamily: mono, fontSize: 15, letterSpacing: 2, color: B.accent, fontWeight: 600,
         }}>── {label}</div>
-        <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.5, margin: 0 }}>{sub}</h2>
+        <h2 style={{ whiteSpace: 'nowrap', fontSize: 22, fontWeight: 700, letterSpacing: -0.5, margin: 0 }}>{sub}</h2>
         <div style={{ flex: 1, height: 1, background: line }}/>
         <div style={{ fontFamily: mono, fontSize: 15, color: muted }}>{members.length} {members.length > 1 ? 'members' : 'member'}</div>
       </div>
@@ -797,7 +797,7 @@ function PublicationsPage() {
       intro={`${all.length} peer-reviewed research and review articles. ${nCorr} as corresponding author, ${nFirst} as first/co-first, ${nCovers} featured as journal cover, ${nHanbitsa} selected as 한빛사 (Korean Bioscientists in the Spotlight). Use filters to browse by year, role, or search.`}
     >
       {/* Stat strip */}
-      <section style={{ padding: '24px 56px', display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 0,
+      <section style={{ padding: isMobile ? '16px 8px' : '24px 56px', display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)', gap: 0,
         borderBottom: `1px solid ${line}`, background: bg2 }}>
         {[
           [all.length, 'Total papers'],
@@ -819,7 +819,7 @@ function PublicationsPage() {
       {/* Cover art wall — real uploaded journal covers, full width */}
       <section style={{ padding: isMobile ? '24px 20px' : '56px 56px 40px', background: bg2,
         borderTop: `1px solid ${line}`, borderBottom: `1px solid ${line}` }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 }}>
+        <div style={{ display: 'flex', flexWrap: isMobile ? 'wrap' : 'nowrap', gap: 14, justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32 }}>
           <div>
             <div style={{ fontFamily: mono, fontSize: 15, letterSpacing: 2, color: B.accent, marginBottom: 8 }}>
               ── COVER ART GALLERY
@@ -838,7 +838,7 @@ function PublicationsPage() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(180px, 1fr))', gap: 18 }}>
           {realCovers.slice().reverse().map((p) => (
             <a key={p.n} href={p.link} target="_blank" style={{
               display: 'block', cursor: 'pointer', textDecoration: 'none', minWidth: 0,
@@ -966,7 +966,7 @@ function PublicationsPage() {
             )}
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(180px, 1fr))', gap: 18 }}>
             {filtered.map((p, i) => (
               <a key={p.n} href={p.link} target="_blank" style={{ cursor: 'pointer', display: 'block', minWidth: 0 }}>
                 <JournalCover paper={{ date: `${p.y}.01`, journal: p.journal, title: p.title, cover: p.coverImg || null }} h={220} variant={i % 5}/>
@@ -996,6 +996,7 @@ function PublicationsPage() {
 }
 
 function PublicationRow({ p }) {
+  const isMobile = useWinWidth() < 900;
   const [open, setOpen] = React.useState(false);
   const roleBadge = p.corr ? { label: 'Corresponding', color: B.accent }
     : p.first ? { label: 'First author', color: '#15803d' }
@@ -1004,7 +1005,7 @@ function PublicationRow({ p }) {
   return (
     <div style={{
       padding: '18px 0', borderBottom: `1px solid ${line}`,
-      display: 'grid', gridTemplateColumns: '72px 1fr 140px', gap: 20, alignItems: 'start',
+      display: 'grid', gridTemplateColumns: isMobile ? '52px 1fr' : '72px 1fr 140px', gap: isMobile ? 12 : 20, alignItems: 'start',
     }}>
       {/* number + IF */}
       <div>
@@ -1056,7 +1057,7 @@ function PublicationRow({ p }) {
       </div>
 
       {/* actions */}
-      <div style={{ textAlign: 'right' }}>
+      <div style={isMobile ? { gridColumn: 2, display: 'flex', gap: 14, alignItems: 'baseline' } : { textAlign: 'right' }}>
         <div style={{ fontFamily: mono, fontSize: 15, color: muted, marginBottom: 6 }}>{p.y}</div>
         {p.link && (
           <a href={p.link} target="_blank" style={{
@@ -1229,16 +1230,16 @@ function NewsPage() {
     >
       {lightbox && <NewsLightbox item={lightbox} onClose={() => setLightbox(null)}/>}
       {/* Featured card */}
-      <section style={{ padding: '24px 56px 0' }}>
+      <section style={{ padding: isMobile ? '20px 20px 0' : '24px 56px 0' }}>
         <div onClick={() => (featured.image || featured.title) && setLightbox(featured)} style={{
-          display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 0,
+          display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.2fr 1fr', gap: 0,
           border: `1px solid ${line}`, borderRadius: 12, overflow: 'hidden',
           background: 'white', cursor: 'pointer',
         }}>
-          <div style={{ height: 320 }}>
+          <div style={{ height: isMobile ? 200 : 320 }}>
             <NewsThumb item={featured} h="100%" label={false}/>
           </div>
-          <div style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ padding: isMobile ? '20px' : '28px 32px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <div style={{ fontFamily: mono, fontSize: 14, letterSpacing: 2, color: B.accent, marginBottom: 10 }}>
               ── FEATURED · {featured.date}
             </div>
@@ -1285,7 +1286,7 @@ function NewsPage() {
         </div>
       </section>
 
-      <section style={{ padding: '24px 56px 40px' }}>
+      <section style={{ padding: isMobile ? '20px 20px 32px' : '24px 56px 40px' }}>
         {/* Year filter */}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
           <div style={{ fontFamily: mono, fontSize: 14, letterSpacing: 1.5, color: muted,
@@ -1361,7 +1362,7 @@ function NewsPage() {
             <div style={{ position: 'absolute', left: 5, top: 8, bottom: 8, width: 2, background: line }} />
             {filtered.map((n, i) => (
               <div key={i} style={{
-                position: 'relative', padding: '18px 0 22px 28px',
+                position: 'relative', padding: isMobile ? '16px 0 20px 10px' : '18px 0 22px 28px',
                 borderBottom: i < filtered.length - 1 ? `1px solid ${line}` : 'none',
                 cursor: (n.image || n.title) ? 'pointer' : 'default',
               }} onClick={() => setLightbox(n)}>
@@ -1371,10 +1372,10 @@ function NewsPage() {
                   background: typeColor(n.type),
                   border: `3px solid white`, boxShadow: `0 0 0 1px ${line}`,
                 }} />
-                <div style={{ display: 'grid', gridTemplateColumns: '110px 200px 1fr', gap: 20, alignItems: 'start' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '110px 200px 1fr', gap: isMobile ? 10 : 20, alignItems: 'start' }}>
                   <div style={{ fontFamily: mono, fontSize: 16, color: muted, paddingTop: 4 }}>{n.date}</div>
                   <div style={{ borderRadius: 8, overflow: 'hidden', border: `1px solid ${line}` }}>
-                    <NewsThumb item={n} h={120}/>
+                    <NewsThumb item={n} h={isMobile ? 170 : 120}/>
                   </div>
                   <div>
                     <div style={{ display: 'inline-block', fontSize: 14, letterSpacing: 1,
@@ -1446,8 +1447,8 @@ function ContactPage() {
       intro="The Hanjun Kim Laboratory — Department of Pathophysiology & Preclinical Science, College of Pharmacy, Korea University."
     >
       {/* ── Address + Contact */}
-      <section style={{ padding: '40px', borderBottom: `1px solid ${line}` }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 40 }}>
+      <section style={{ padding: isMobile ? '28px 20px' : '40px', borderBottom: `1px solid ${line}` }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 28 : 40 }}>
           {/* Address */}
           <div>
             <div style={{ fontFamily: mono, fontSize: 15, letterSpacing: 2, color: B.accent, marginBottom: 10 }}>
@@ -1472,7 +1473,7 @@ function ContactPage() {
               ].map(([label, en, ko]) => (
                 <div key={label} style={{
                   padding: '14px 16px', border: `1px solid ${line}`, borderRadius: 8,
-                  display: 'grid', gridTemplateColumns: '90px 1fr', gap: 14, alignItems: 'start',
+                  display: 'grid', gridTemplateColumns: '112px 1fr', gap: 14, alignItems: 'start',
                 }}>
                   <div style={{ fontFamily: mono, fontSize: 14, letterSpacing: 1.5,
                     color: B.accent, fontWeight: 700, paddingTop: 2, textTransform: 'uppercase' }}>{label}</div>
@@ -1528,7 +1529,7 @@ function ContactPage() {
       </section>
 
       {/* ── Opportunities */}
-      <section style={{ padding: '48px 56px', background: '#fafaf8', borderBottom: `1px solid ${line}` }}>
+      <section style={{ padding: isMobile ? '32px 20px' : '48px 56px', background: '#fafaf8', borderBottom: `1px solid ${line}` }}>
         <div style={{ maxWidth: 1300, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 28 }}>
             <div>
@@ -1552,7 +1553,7 @@ function ContactPage() {
             and visiting scholars/students to join our team. <strong style={{ color: ink }}>We hire the best and train the best.</strong>
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 14 }}>
             {[
               {
                 label: 'Graduate Students',
