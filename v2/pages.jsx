@@ -848,7 +848,7 @@ function PublicationsPage() {
               <div style={{ aspectRatio: '3 / 4', overflow: 'hidden', background: '#f0ece4',
                 borderRadius: 3, boxShadow: '0 2px 12px rgba(40,30,20,0.12), 0 1px 3px rgba(40,30,20,0.08)',
                 border: `1px solid ${line}` }}>
-                <img src={asset(p.coverImg)} alt={p.cover}
+                <img src={asset(p.coverImg)} alt={p.cover} loading="lazy" decoding="async"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
               </div>
               <div style={{ marginTop: 10 }}>

@@ -819,7 +819,7 @@ function JournalCover({ paper, w = '100%', h = 260, variant }) {
   if (paper.cover && !imgFailed) {
     return (
       <div style={{ width: w, height: h, overflow: 'hidden', background: '#0a0e14', borderRadius: 4 }}>
-        <img src={asset(paper.cover)} alt={paper.journal}
+        <img src={asset(paper.cover)} alt={paper.journal} loading="lazy" decoding="async"
              onError={() => setImgFailed(true)}
              style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
       </div>
