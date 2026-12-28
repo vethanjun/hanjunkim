@@ -233,7 +233,7 @@ function PeoplePage() {
             </div>
             <div style={{ fontSize: 18, color: ink2, marginBottom: 20 }}>
               Associate Professor · College of Pharmacy, Korea University<br/>
-              고려대학교 첨단융합신약학과 학과장
+              고려대학교 첨단융합신약학과 학과장 · AI첨단신약 융합전공 주임교수
             </div>
             <p style={{ fontSize: 18.5, lineHeight: 1.7, color: ink2, maxWidth: 680, margin: '0 0 22px' }}>
               Dr. Kim leads a preclinical science laboratory at the interface of pathophysiology, translational therapeutics, and in-vivo disease modeling. Drawing on dual training in veterinary medicine (D.V.M.) and veterinary pathology (Ph.D.), his group evaluates the efficacy, safety, and mechanism of novel therapeutics — with a translational focus on stimuli-responsive embolic agents for refractory vascular diseases.
@@ -245,12 +245,14 @@ function PeoplePage() {
                 {[
                   ['Current appointment', 'Associate Professor (2025.09 ~)'],
                   ['Department head', '첨단융합신약학과 학과장 (2025.11 ~)'],
+                  ['Program chair', 'AI첨단신약 융합전공 주임교수 (2026.10 ~)'],
                   ['Lab founded', '2023.03 (at KU Pharmacy)'],
                   ['Office', 'Room 504 · 약학대학연구실험동'],
                   ['Research area', 'Preclinical Science · Pathophysiology'],
                   ['Editorial board', 'Artificial Organs (2021 ~)'],
-                ].map(([k,v],i) => (
-                  <div key={i} style={{ padding: '10px 14px', background: bg2, borderRadius: 8 }}>
+                ].map(([k,v],i,arr) => (
+                  <div key={i} style={{ padding: '10px 14px', background: bg2, borderRadius: 8,
+                    gridColumn: i === arr.length - 1 && arr.length % 2 ? '1 / -1' : 'auto' }}>
                     <div style={{ fontSize: 15, color: muted, marginBottom: 2 }}>{k}</div>
                     <div style={{ fontWeight: 500, color: ink, fontSize: 17 }}>{v}</div>
                   </div>
@@ -267,6 +269,7 @@ function PeoplePage() {
 
             <CVSection label="Position & Employment">
               <CVList items={[
+                ['2026.10 – ', '주임교수 · AI첨단신약 융합전공', 'Major in AI-Driven Pharmaceutical Science, Korea University Sejong Campus'],
                 ['2025.11 – ', '학과장 · 첨단융합신약학과', 'College of Pharmacy, Korea University'],
                 ['2025.09 – ', 'Associate Professor', 'College of Pharmacy, Korea University'],
                 ['2023.03 – 2025.08', 'Assistant Professor', 'College of Pharmacy, Korea University'],
@@ -1099,10 +1102,10 @@ function NewsLightbox({ item, onClose }) {
       }}>
         {/* Image area */}
         {hasImages && (
-          <div style={{ flex: '1 1 auto', background: '#0a0e14', position: 'relative',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 200 }}>
+          <div style={{ flex: '1 1000 auto', background: '#0a0e14', position: 'relative', overflow: 'hidden',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 200 }}>
             <img src={imgs[idx]} alt={item.title || item.text}
-              style={{ maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain', display: 'block' }}/>
+              style={{ flex: '0 1 auto', minHeight: 0, maxWidth: '100%', maxHeight: '72vh', objectFit: 'contain', display: 'block' }}/>
 
             {/* Prev / Next arrows */}
             {imgs.length > 1 && (<>
@@ -1147,7 +1150,7 @@ function NewsLightbox({ item, onClose }) {
         )}
 
         {/* Info panel */}
-        <div style={{ padding: '20px 24px', borderTop: hasImages ? `1px solid ${line}` : 'none', flexShrink: 0 }}>
+        <div style={{ padding: '20px 24px', borderTop: hasImages ? `1px solid ${line}` : 'none', flex: '0 1 auto', minHeight: 0, overflowY: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontFamily: mono, fontSize: 14, letterSpacing: 1.5, color: B.accent,

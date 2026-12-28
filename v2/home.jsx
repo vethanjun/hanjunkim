@@ -228,10 +228,11 @@ window.HomePage = HomePage;
 const homeNews = [
   { date: '2026.11.23', type: 'award', text: '2026 1학기 우수강좌상 수상 (동물의약품학 · 상위 20%)' },
   { date: '2026.10', type: 'paper', journal: 'Experimental & Molecular Medicine', text: 'Research article published' },
+  { date: '2026.10.01', type: 'promote', text: '고려대학교 세종캠퍼스 AI첨단신약 융합전공 주임교수 임명' },
   { date: '2026.06', type: 'paper', journal: 'Toxicological Research', text: 'Review article published' },
-  { date: '2026.04', type: 'paper', journal: 'BioChip Letters', text: 'Review article accepted' },
   { date: '2026.06', type: 'paper', journal: 'Journal of Biomedical Science', text: 'Research article accepted' },
   { date: '2026.05.15', type: 'award', text: '2025 2학기 우수강좌상 수상 (신약개발개론 · 상위 20%)' },
+  { date: '2026.04', type: 'paper', journal: 'BioChip Letters', text: 'Review article accepted' },
   { date: '2026.04', type: 'grant', text: '소재 Global Young Connect 과제 선정(총괄 연구책임자)' },
   { date: '2026.04.11', type: 'paper', journal: 'Small Structures', text: 'Research article accepted' },
   { date: '2026.03.30', type: 'paper', journal: 'Nano Convergence', text: 'Research article accepted' },
