@@ -323,7 +323,7 @@ function NewsThumb({ item, w = '100%', h = 180, label = true }) {
   if (imgSrc) {
     return (
       <div style={{ width: w, height: h, overflow: 'hidden', position: 'relative', background: '#0a0e14' }}>
-        <img src={asset(imgSrc)} alt={item.text || item.journal}
+        <img src={asset(imgSrc)} alt={item.text || item.journal} loading="lazy" decoding="async"
              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}/>
         {item.images && item.images.length > 1 && label && (
           <div style={{
