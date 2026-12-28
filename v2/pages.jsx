@@ -1,5 +1,114 @@
 // People, Research, Publications, News, Contact
 
+// 연구 그림: 그림 안의 칸마다 손을 올리면 그 칸에서 움직이고, 누르면 그림 전체 크기로 커진다.
+// 장면 파일(research-motion.js)은 Research 화면을 열 때만 받고, 못 받으면 원래 그림만 보인다.
+let motionLoading = null;
+const loadMotion = () => motionLoading = motionLoading || new Promise((ok, fail) => {
+  if (window.ResearchScenes) return ok();
+  const s = document.createElement('script');
+  s.src = asset('v2/research-motion.js'); s.onload = ok; s.onerror = () => { motionLoading = null; fail(); };
+  document.head.appendChild(s);
+});
+
+// cells: [{ scene, label, box: [왼쪽, 위, 오른쪽, 아래](그림 크기에 대한 비율) }]
+function MotionFigure({ img, alt, cells, caption, captionStyle, radius, isMobile }) {
+  const [ready, setReady] = React.useState(!!window.ResearchScenes);
+  const [hover, setHover] = React.useState(-1);
+  const [pinned, setPinned] = React.useState(-1);
+  const [last, setLast] = React.useState(0);
+  const [step, setStep] = React.useState(0);
+  const stage = React.useRef(null), canvas = React.useRef([]), bars = React.useRef([]), clock = React.useRef(0);
+  const S = window.ResearchScenes, live = ready && !!S;
+  const now = live ? (pinned >= 0 ? pinned : hover) : -1, on = now >= 0;
+  const shown = on ? now : last, sc = live ? S[cells[shown].scene] : null, says = sc ? sc.says : [];
+  const ends = says.map((s, i) => (i + 1 < says.length ? says[i + 1][0] : sc.T));
+
+  React.useEffect(() => { let here = true; loadMotion().then(() => here && setReady(true), () => {}); return () => { here = false; }; }, []);
+
+  const paint = () => {
+    const cv = canvas.current[shown], w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(w * dpr), ph = Math.round(h * dpr), t = clock.current;
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    const c = cv.getContext('2d'), k = Math.max(pw / S.W, ph / S.H);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = S.ground; c.fillRect(0, 0, pw, ph);
+    c.setTransform(k, 0, 0, k, (pw - S.W * k) / 2, (ph - S.H * k) / 2);
+    S.labelScale = Math.min(1.8, Math.max(1, S.W / w * 0.98)); sc.draw(c, t);
+    says.forEach((s, i) => { const b = bars.current[i]; if (b) b.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - s[0]) / (ends[i] - s[0])))})`; });
+    setStep(says.reduce((n, s, i) => (t >= s[0] ? i : n), 0));
+  };
+
+  React.useEffect(() => {
+    if (!on) return;
+    setLast(now); clock.current = 0;
+    let raf = 0, prev = 0, seen = true;
+    const loop = ms => {
+      if (seen) { clock.current = (clock.current + (prev ? Math.min(0.1, (ms - prev) / 1000) : 0) * (sc.rate || 1)) % sc.T; paint(); }
+      prev = ms; raf = requestAnimationFrame(loop);
+    };
+    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; });
+    io.observe(stage.current); raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
+  }, [now]);
+
+  const cellAt = e => { // 손이 있는 칸(칸 사이 틈에서는 가장 가까운 칸)
+    const r = stage.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const far = ({ box: [a, b, c, d] }) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
+    return cells.reduce((n, q, i) => (far(q) < far(cells[n]) ? i : n), 0);
+  };
+  const close = () => { setPinned(-1); setHover(-1); };
+  const fade = vis => ({ opacity: vis ? 1 : 0, visibility: vis ? 'visible' : 'hidden', transition: 'opacity .25s, visibility .25s' });
+  const move = '.38s cubic-bezier(.3,.7,.2,1)', pct = v => `${v * 100}%`;
+
+  return (
+    <div onPointerLeave={() => setHover(-1)}>
+      <div ref={stage} onPointerMove={e => { if (live && e.pointerType === 'mouse') setHover(cellAt(e)); }}
+           onClick={e => { if (!live) return; pinned >= 0 ? close() : setPinned(cellAt(e)); }}
+           style={{ position: 'relative', overflow: 'hidden', borderRadius: radius, cursor: live ? (pinned >= 0 ? 'zoom-out' : 'zoom-in') : 'default' }}>
+        <img src={asset(img)} alt={alt} style={{ width: '100%', height: 'auto', display: 'block', opacity: pinned >= 0 ? 0 : 1, transition: pinned >= 0 ? 'opacity 0s .4s' : 'none' }}/>
+        {cells.map((q, i) => {
+          const [x0, y0, x1, y1] = pinned === i ? [0, 0, 1, 1] : q.box;
+          return <canvas key={q.scene} ref={e => { canvas.current[i] = e; }} aria-hidden="true" style={{ position: 'absolute', left: pct(x0), top: pct(y0), width: pct(x1 - x0), height: pct(y1 - y0),
+            pointerEvents: 'none', zIndex: now === i ? 2 : 1, opacity: now === i ? 1 : 0, visibility: now === i ? 'visible' : 'hidden',
+            transition: `left ${move}, top ${move}, width ${move}, height ${move}, opacity .25s, visibility .25s` }}/>;
+        })}
+      </div>
+      <div style={{ display: 'grid', marginTop: 10 }}>
+        <div style={{ gridArea: '1 / 1', ...captionStyle, ...fade(!on) }}>{caption}</div>
+        {sc && (
+          <div style={{ gridArea: '1 / 1', minHeight: isMobile ? 64 : 0, ...fade(on) }}>
+            <div style={{ display: 'flex', gap: 5 }}>
+              {says.map((s, i) => (
+                <button key={i} onClick={() => { clock.current = s[0] + 0.01; if (pinned < 0) setPinned(shown); }} aria-label={`Go to: ${s[1]}`}
+                        style={{ flex: `${ends[i] - s[0]} 1 0`, appearance: 'none', border: 0, background: 'none', padding: '7px 0', cursor: 'pointer' }}>
+                  <span style={{ display: 'block', height: 3, borderRadius: 2, background: `${B.accent}26`, overflow: 'hidden' }}>
+                    <i ref={e => { bars.current[i] = e; }} style={{ display: 'block', height: '100%', background: B.accent, transform: 'scaleX(0)', transformOrigin: 'left' }}/>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: isMobile ? 16 : 17, lineHeight: 1.45, fontWeight: 500, color: ink }}>{says[step] ? says[step][1] : ''}</div>
+          </div>
+        )}
+      </div>
+      {live && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+          {cells.map((q, i) => {
+            const act = now === i;
+            return (
+              <button key={q.scene} aria-pressed={pinned === i} onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(i); }} onClick={() => (pinned === i ? close() : setPinned(i))}
+                style={{ appearance: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', border: `1px solid ${B.accent}`, borderRadius: 999,
+                  padding: '7px 14px 7px 11px', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', background: act ? B.accent : 'white', color: act ? 'white' : B.accent, transition: 'background .2s, color .2s' }}>
+                <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">{pinned === i ? <path d="M1.5 1.5h11v11h-11z"/> : <path d="M3 1.2v11.6L12.6 7z"/>}</svg>
+                {q.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ResearchPage() {
   const w = useWinWidth();
   const isMobile = w < 900;
@@ -33,12 +142,10 @@ function ResearchPage() {
               border: `1px solid ${line}`, borderRadius: 12, overflow: 'hidden',
               background: 'white', padding: 14,
             }}>
-              <img src={asset('v2/assets/research-summary.png')} alt="Research summary schematic"
-                   style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 4 }}/>
+              <MotionFigure img="v2/assets/research-summary.png" alt="Research summary schematic" cells={[{ scene: 'section', label: 'Reading the tissue', box: [0, 0, 1, 1] }]} radius={4} isMobile={isMobile}
+                caption="FIG · Development of minimally invasive therapy and disease modeling for personalized medicine"
+                captionStyle={{ fontFamily: mono, fontSize: 14, color: muted, letterSpacing: 0.5 }}/>
             </div>
-            <figcaption style={{ fontFamily: mono, fontSize: 14, color: muted, marginTop: 8, letterSpacing: 0.5 }}>
-              FIG · Development of minimally invasive therapy and disease modeling for personalized medicine
-            </figcaption>
           </figure>
         </div>
       </section>
@@ -59,7 +166,12 @@ function ResearchPage() {
               no: 'I',
               en: 'Preclinical Efficacy & Disease Modeling',
               ko: '전임상 약효 평가 · 질환 모델링',
-              img: 'v2/assets/research-disease.png',
+              img: 'v2/assets/research-disease.png', cells: [
+                { scene: 'skin', label: 'Skin', box: [0.0063, 0.0196, 0.4922, 0.4951] },
+                { scene: 'repair', label: 'Musculoskeletal', box: [0.5008, 0.0196, 0.9867, 0.4951] },
+                { scene: 'liver', label: 'Liver & nutrition', box: [0.0063, 0.5147, 0.4922, 0.9927] },
+                { scene: 'tumor', label: 'Tumor', box: [0.5008, 0.5147, 0.9867, 0.9927] },
+              ],
               caption: 'Disease modeling across four organ systems — Skin · Musculoskeletal · Liver & Nutrition · Tumor',
               desc: 'Animal and organ-on-chip models that faithfully reproduce human disease pathophysiology — serving as rigorous testbeds for therapeutic efficacy, safety, and mechanism. We run in vivo efficacy and toxicity studies across skin wound/dermatitis, osteoarthritis, liver disease, and oncology models, with histopathological readouts that anchor translational decision-making.',
               keywords: ['In vivo efficacy', 'Histopathology', 'Skin-on-a-chip', 'Tumor models', '3D cancer modeling'],
@@ -69,7 +181,12 @@ function ResearchPage() {
               no: 'II',
               en: 'Animal-Alternative Preclinical Platforms',
               ko: '동물실험 대체 전임상 플랫폼',
-              img: 'v2/assets/research-alt-platform.jpg',
+              img: 'v2/assets/research-alt-platform.jpg', cells: [
+                { scene: 'chip', label: 'Lung', box: [0.0107, 0.0145, 0.4953, 0.4902] },
+                { scene: 'ganglion', label: 'Sensory ganglion', box: [0.5093, 0.0165, 0.992, 0.4912] },
+                { scene: 'adipose', label: 'Adipose', box: [0.0053, 0.515, 0.492, 0.9897] },
+                { scene: 'cancer', label: 'Patient-derived cancer', box: [0.5073, 0.515, 0.9913, 0.9897] },
+              ],
               caption: 'Organ-on-a-chip platforms — Lung · Sensory Ganglion · Adipose · Patient-derived Cancer on a chip',
               desc: 'We develop microphysiological systems (MPS) that replicate human organ pathophysiology without animal subjects — enabling mechanistic drug screening and toxicity prediction with higher human relevance. Current platforms include Lung-on-a-chip (Air-liquid interface), Sensory Ganglion-on-a-chip, Adipose-on-a-chip, and Patient-derived Cancer-on-a-chip, built in collaboration with clinical and engineering partners.',
               keywords: ['Organ-on-a-chip', 'Lung-on-a-chip', 'Cancer-on-a-chip', 'Adipose-on-a-chip', 'MPS', '3Rs'],
@@ -79,7 +196,12 @@ function ResearchPage() {
               no: 'III',
               en: 'Translational Therapeutic Development',
               ko: '중개 치료제 개발',
-              img: 'v2/assets/research-platform.png',
+              img: 'v2/assets/research-platform.png', cells: [
+                { scene: 'bioink', label: '3D tissue modeling', box: [0.0148, 0.017, 0.4938, 0.4824] },
+                { scene: 'skinchip', label: 'Organ-on-a-chip', box: [0.5125, 0.023, 0.9914, 0.4873] },
+                { scene: 'needles', label: 'Microneedles', box: [0.0148, 0.5127, 0.4938, 0.9782] },
+                { scene: 'gel', label: 'Injectable hydrogel', box: [0.5125, 0.5139, 0.9914, 0.9782] },
+              ],
               caption: 'Four therapeutic platforms — 3D tissue modeling · Organ-on-a-Chip · Microneedles · Injectable hydrogels',
               desc: 'Novel therapeutic modalities for refractory diseases — with a particular focus on stimuli-responsive embolic agents for intractable vascular diseases. Our platforms (injectable hydrogels, microneedles, organ-on-a-chip for drug screening) are developed with clinical translation as the endpoint, published across Advanced Healthcare Materials, Small, Advanced Functional Materials, and Advanced Science.',
               keywords: ['In vivo efficacy', 'Organ-on-a-Chip', 'Skin-on-a-chip', 'Injectable hydrogel', 'Drug screening'],
@@ -122,16 +244,16 @@ function ResearchPage() {
                 </div>
                 <div style={{ borderLeft: `1px solid ${line}`, background: '#fafaf8',
                   padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <img src={asset(t.img)} alt={t.en}
-                       style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6 }}/>
-                  <div style={{ fontFamily: mono, fontSize: 16, color: muted, marginTop: 10, letterSpacing: 0.3 }}>
-                    {t.caption}
-                  </div>
+                  <MotionFigure img={t.img} alt={t.en} cells={t.cells} radius={6} isMobile={isMobile} caption={t.caption}
+                    captionStyle={{ fontFamily: mono, fontSize: 16, color: muted, letterSpacing: 0.3 }}/>
                 </div>
               </div>
             </div>
           ))}
         </div>
+        <p style={{ fontSize: 15.5, color: muted, margin: '20px 0 0' }}>
+          The animations are schematic and do not show measured data.
+        </p>
       </section>
 
       {/* Research Goal */}
