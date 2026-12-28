@@ -226,6 +226,7 @@ window.HomePage = HomePage;
 
 // ───── Home news — simple list, separate from main newsFull
 const homeNews = [
+  { date: '2026.10', type: 'paper', journal: 'Experimental & Molecular Medicine', text: 'Research article published' },
   { date: '2026.06', type: 'paper', journal: 'Toxicological Research', text: 'Review article published' },
   { date: '2026.04', type: 'paper', journal: 'BioChip Letters', text: 'Review article accepted' },
   { date: '2026.06', type: 'paper', journal: 'Journal of Biomedical Science', text: 'Research article accepted' },

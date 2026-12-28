@@ -5,6 +5,10 @@ const PUB_COVERS = 30; // cover images count on source site
 
 const publications = [
   // 2026
+  { n: 136, y: 2026, authors: 'Kim YJ, Lim J, Lee JJ, Kumar A, Kannappan S, Zhang J, Kim S, Kim HJ, Kim KK, Toth Z, Eoh H, Choi KC, Lee HR*',
+    title: 'KSHV vIRF3–PKM2 interaction induces SMAD5 acetylation, promoting Kaposi\'s sarcoma progression',
+    journal: 'Experimental & Molecular Medicine', vol: '58(10):3423-3439', published: true,
+    link: 'https://doi.org/10.1038/s12276-026-01849-2' },
   { n: 135, y: 2026, authors: 'Bang IJ#, Kim MS#, Han Y, Kim GE, Lim JE, Park JY, Yoo J, Jang YS, Lee B, Kwak M, Park S, Jang W, Batjargal U, Lee MY, Kim M, Kim HJ*, Kim HR*',
     title: 'Microphysiological system-based respiratory toxicity assessment: recent advances and regulatory perspectives',
     journal: 'Toxicological Research', vol: 'In Press', corr: true, cofirst: true, published: true,

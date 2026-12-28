@@ -410,6 +410,12 @@ function NewsThumb({ item, w = '100%', h = 180, label = true }) {
 // Mirrors the full content of https://www.hanjunkim.co.kr/news — every item the PI lists there.
 // `image` field = URL (png/jpg). When absent, NewsThumb generates a themed placeholder.
 const newsFull = [
+  { date: '2026.12.28', type: 'milestone', title: 'Paper Citation > 8K',
+    text: 'Google Scholar 총 피인용 수 8,000회 돌파 — h-index 52, i10-index 100.',
+    image: 'v2/assets/news-20261228.png' },
+  { date: '2026.10.30', type: 'event', title: 'TERMIS-AP 2026 참가 & 박수진·김민석·장원준 학생 포스터 발표',
+    text: 'TERMIS-AP 2026 (뉴질랜드 크라이스트처치, 2026.10.27–10.30) 참석 — 포스터 발표: "A Microfluidic Sensory Ganglion-on-a-Chip Platform for Modeling Human Peripheral Sensory Ganglia" (Soojin Park); "Engineering GelMA-Based 3D Immune-Integrated Airway Microtissues in a Bronchus-on-a-Chip Platform" (Minseok Kim); "Engineering a Multimodal Neurocardiac Electrophysiological Platform to Model Menopausal Obesity-Induced Systemic Dysfunction" (Wonjun Jang, Soojin Park, Hanjun Kim*).',
+    images: ['v2/assets/news-20261030-termis-1.jpg', 'v2/assets/news-20261030-termis-2.jpg', 'v2/assets/news-20261030-termis-3.jpg', 'v2/assets/news-20261030-termis-4.jpg'] },
   { date: '2026.08.28', type: 'award', title: '2026 한국동물실험대체법학회 참가 & Ulziituya Batjargal 학생 우수포스터상 수상',
     text: '제23차 한국동물실험대체법학회 정기학술대회 (KSAAE Annual Meeting · 부산항국제전시컨벤션센터 BPEX, 2026.08.26–08.28) 참석 — Ulziituya Batjargal 학생 우수포스터상 수상.',
     images: ['v2/assets/news-20260828-ksaae-1.jpg', 'v2/assets/news-20260828-ksaae-2.jpg', 'v2/assets/news-20260828-ksaae-3.png'] },
